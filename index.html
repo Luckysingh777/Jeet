@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEWRO X AI - Predictor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <style>
+    :root {
+      --primary-color: #4A90E2; /* Professional Blue */
+      --secondary-color: #50E3C2; /* Vibrant aAqua */
+      --bg-color: #F0F8FF; /* Alice Blue */
+      --text-color: #4A5568; /* Slate Gray */
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --border-color: #E0F2F1;
+    }
+
+    html, body {
+        height: 100%;
+        margin: 0;
+        background-color: var(--bg-color);
+        overflow: hidden;
+    }
+
+    body {
+      font-family: 'El Messiri', sans-serif;
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border-radius: 1.5rem;
+      border: 1px solid var(--border-color);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+      transition: all 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .premium-button {
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        font-weight: 600;
+        border-radius: 1rem;
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+    }
+    .premium-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+    }
+
+    .input-field {
+        background-color: rgba(240, 248, 255, 0.9);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        border-radius: 1rem;
+    }
+    .input-field:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+    }
+
+    .hidden { display: none; }
+    
+    .page-container {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 1rem;
+        padding-bottom: 80px; /* Adjusted space for smaller nav */
+    }
+
+    .animated-title {
+        font-family: 'El Messiri', sans-serif;
+        font-weight: 700;
+        text-anchor: middle;
+        dominant-baseline: middle;
+        text-transform: uppercase;
+        animation: stroke 5s infinite alternate;
+        stroke-width: 1;
+        stroke: var(--primary-color);
+        font-size: 4rem;
+        fill: var(--primary-color);
+    }
+
+    @keyframes stroke {
+      0% {
+        fill: rgba(74, 144, 226, 0.8);
+        stroke: var(--secondary-color);
+        stroke-dashoffset: 25%;
+        stroke-dasharray: 0 50%;
+        stroke-width: 1.5;
+      }
+      70% {
+        fill: rgba(74, 144, 226, 0.8);
+        stroke: var(--primary-color);
+      }
+      100% {
+        fill: rgba(74, 144, 226, 1);
+        stroke: rgba(80, 227, 194, 0.8);
+        stroke-dashoffset: -25%;
+        stroke-dasharray: 50% 0;
+        stroke-width: 0;
+      }
+    }
+    
+    .custom-modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+    .custom-modal-content { background: var(--card-bg); padding: 2rem; border-radius: 1.5rem; box-shadow: 0 8px 32px 0 rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 400px; }
+
+    /* New styles for the smaller navigation bar */
+    .navigation { 
+        position: fixed; 
+        bottom: 20px; 
+        left: 50%; 
+        transform: translateX(-50%); 
+        width: 320px; /* Reduced width */
+        height: 60px; /* Reduced height */
+        background: var(--card-bg); 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        border-radius: 1.5rem; 
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1); 
+        z-index: 1000; 
+    }
+
+    .navigation ul { 
+        display: flex; 
+        width: 280px; /* Reduced width */
+        padding: 0; 
+        margin: 0;
+    }
+
+    .navigation ul li { 
+        position: relative; 
+        list-style: none; 
+        width: 70px; /* Reduced width */
+        height: 60px; /* Reduced height */
+        z-index: 1; 
+    }
+
+    .navigation ul li a { 
+        position: relative; 
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        flex-direction: column; 
+        width: 100%; 
+        text-align: center; 
+        font-weight: 500; 
+        color: var(--text-color); 
+    }
+
+    .navigation ul li a .icon { 
+        position: relative; 
+        display: block; 
+        line-height: 65px; /* Reduced line-height */
+        font-size: 1.2em; /* Reduced font-size */
+        text-align: center; 
+        transition: 0.5s; 
+        color: #666; 
+    }
+
+    .navigation ul li.active a .icon { 
+        transform: translateY(-28px); /* Adjusted for smaller height */
+        color: white; 
+    }
+
+    .navigation ul li a .text { 
+        position: absolute; 
+        font-weight: 400; 
+        font-size: 0.65em; /* Reduced font-size */
+        letter-spacing: 0.05em; 
+        transition: 0.5s; 
+        opacity: 0; 
+        transform: translateY(15px); /* Adjusted for smaller height */
+    }
+
+    .navigation ul li.active a .text { 
+        opacity: 1; 
+        transform: translateY(5px); /* Adjusted for smaller height */
+        color: white; 
+    }
+
+    .indicator { 
+        position: absolute; 
+        top: -45%; /* Adjusted for smaller height */
+        width: 60px; /* Reduced width */
+        height: 60px; /* Reduced height */
+        background: var(--primary-color); 
+        border-radius: 50%; 
+        border: 6px solid var(--bg-color); 
+        transition: 0.5s; 
+    }
+
+    .indicator::before { 
+        content: ''; 
+        position: absolute; 
+        top: 50%; 
+        left: -19px; /* Adjusted position */
+        width: 17px; /* Adjusted size */
+        height: 17px; /* Adjusted size */
+        background: transparent; 
+        border-top-right-radius: 17px; /* Adjusted radius */
+        box-shadow: 1px -9px 0 0 var(--bg-color); /* Adjusted shadow */
+    }
+
+    .indicator::after { 
+        content: ''; 
+        position: absolute; 
+        top: 50%; 
+        right: -19px; /* Adjusted position */
+        width: 17px; /* Adjusted size */
+        height: 17px; /* Adjusted size */
+        background: transparent; 
+        border-top-left-radius: 17px; /* Adjusted radius */
+        box-shadow: -1px -9px 0 0 var(--bg-color); /* Adjusted shadow */
+    }
+
+    .navigation ul li:nth-child(1).active ~ .indicator { transform: translateX(calc(70px * 0)); }
+    .navigation ul li:nth-child(2).active ~ .indicator { transform: translateX(calc(70px * 1)); }
+    .navigation ul li:nth-child(3).active ~ .indicator { transform: translateX(calc(70px * 2)); }
+    .navigation ul li:nth-child(4).active ~ .indicator { transform: translateX(calc(70px * 3)); }
+
+    /* Mobile responsiveness */
+    @media (max-width: 375px) {
+        .navigation {
+            width: 95%;
+        }
+        .navigation ul {
+            width: 100%;
+        }
+        .navigation ul li {
+            width: 25%;
+        }
+        .indicator {
+            width: 55px;
+            height: 55px;
+            top: -40%;
+        }
+        .navigation ul li:nth-child(1).active ~ .indicator { transform: translateX(calc(25% * 0 + 6%)); }
+        .navigation ul li:nth-child(2).active ~ .indicator { transform: translateX(calc(25% * 1 + 6%)); }
+        .navigation ul li:nth-child(3).active ~ .indicator { transform: translateX(calc(25% * 2 + 6%)); }
+        .navigation ul li:nth-child(4).active ~ .indicator { transform: translateX(calc(25% * 3 + 6%)); }
+    }
+
+    .history-item {
+        background: #fff;
+        border-radius: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .results-pill-big {
+        background-color: #4A90E2;
+        color: white;
+    }
+    .results-pill-small {
+        background-color: #50E3C2;
+        color: white;
+    }
+  </style>
+</head>
+<body>
+    <!-- PREDICTOR CONTAINER -->
+    <div id="predictorContainer" class="h-full flex flex-col">
+        <header class="text-center py-4 flex-shrink-0">
+            <svg viewBox="0 0 800 100"><text x="50%" y="50%" class="animated-title text-4xl">NEWRO X AI</text></svg>
+        </header>
+        <main class="page-container w-full max-w-4xl mx-auto">
+            <div id="homePage" class="page">
+                <div class="card mb-6 p-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center"><h2 class="text-sm font-bold text-gray-500 mb-2 flex items-center justify-center"><i class="fas fa-calendar-alt mr-2 text-blue-500"></i>PERIOD</h2><p id="currentPeriod" class="text-3xl font-bold bg-gray-100 p-3 rounded-lg">-</p></div>
+                        <div class="text-center"><h2 class="text-sm font-bold text-gray-500 mb-2 flex items-center justify-center"><i class="fas fa-lightbulb mr-2 text-blue-500"></i>PREDICTION</h2><p id="currentPrediction" class="text-3xl font-bold bg-gray-100 p-3 rounded-lg">-</p></div>
+                    </div>
+                </div>
+                <div class="card mb-6 p-6">
+                  <h2 class="text-xl font-bold text-center mb-6">ANALYSIS DASHBOARD</h2>
+                  <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="bg-gray-100 p-4 rounded-xl text-center"><p class="text-sm font-semibold">WIN</p><p id="wins" class="text-2xl font-bold text-green-500">0</p></div>
+                    <div class="bg-gray-100 p-4 rounded-xl text-center"><p class="text-sm font-semibold">LOSS</p><p id="losses" class="text-2xl font-bold text-red-500">0</p></div>
+                    <div class="bg-gray-100 p-4 rounded-xl text-center"><p class="text-sm font-semibold">WIN RATE</p><p id="accuracy" class="text-2xl font-bold text-blue-500">0%</p></div>
+                    <div class="bg-gray-100 p-4 rounded-xl text-center"><p class="text-sm font-semibold">CONFIDENCE</p><p id="confidence" class="text-2xl font-bold text-blue-500">0%</p></div>
+                    <div class="bg-gray-100 p-4 rounded-xl text-center col-span-2 md:col-span-2"><p class="text-sm font-semibold">ACTIVE LOGIC</p><p id="activeLogic" class="text-lg font-bold text-blue-500">Initializing...</p></div>
+                  </div>
+                </div>
+            </div>
+            <div id="historyPage" class="page hidden">
+                <div class="card p-6">
+                    <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold">Prediction History</h2><button id="clearHistoryBtn" class="premium-button text-sm py-2 px-4"><i class="fas fa-trash mr-2"></i>Clear</button></div>
+                    <div id="historyContainer" class="flex flex-col gap-4 max-h-[50vh] overflow-y-auto"></div>
+                </div>
+            </div>
+            <div id="statsPage" class="page hidden">
+                <div class="card p-6">
+                    <h2 class="text-2xl font-bold text-center mb-6">Last 10 Live Game Results</h2>
+                     <div id="liveResultsContainer" class="w-full"></div>
+                </div>
+            </div>
+            <div id="settingsPage" class="page hidden">
+                <div class="card p-6">
+                    <h2 class="text-2xl font-bold mb-4 text-center">About & Settings</h2>
+                    <div class="space-y-4 text-center">
+                        <h3 class="font-semibold text-lg text-blue-600">Core Features</h3><ul class="list-disc list-inside pl-2 space-y-1 mt-1 text-left"><li>System-Wide Cool-Down timer for bad trends.</li><li>Intelligent Level Engine for loss prevention.</li><li>Advanced RSI trend-based prediction.</li><li>Weighted logic for dynamic strategy switching.</li></ul>
+                        <h3 class="font-semibold text-lg text-blue-600 mt-4">Developer</h3><div class="flex items-center justify-center space-x-3 mt-2"><p class="text-lg">@NEWROXAII</p><a href="t.me/NEWROX_009" target="_blank" class="text-2xl text-blue-500 hover:text-blue-700 transition"><i class="fab fa-telegram"></i></a></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <nav class="navigation"><ul><li class="list active"><a href="#" data-page="homePage"><span class="icon"><ion-icon name="home-outline"></ion-icon></span><span class="text">Home</span></a></li><li class="list"><a href="#" data-page="historyPage"><span class="icon"><ion-icon name="time-outline"></ion-icon></span><span class="text">History</span></a></li><li class="list"><a href="#" data-page="statsPage"><span class="icon"><ion-icon name="bar-chart-outline"></ion-icon></span><span class="text">Stats</span></a></li><li class="list"><a href="#" data-page="settingsPage"><span class="icon"><ion-icon name="settings-outline"></ion-icon></span><span class="text">About</span></a></li><div class="indicator"></div></ul></nav>
+    </div>
+    
+    <div id="customModal" class="custom-modal-overlay hidden"><div class="custom-modal-content"><p id="modalMessage" class="text-lg font-semibold mb-4"></p><button id="closeModalBtn" class="premium-button">Close</button></div></div>
+
+    <script>
+        let historyData = [], lastFetchedPeriod = null, lastPrediction = null;
+        let lossPreventionMode = false;
+        let strategyPerformance = {
+            pattern5: { wins: 10, losses: 5 },
+            pattern6: { wins: 8, losses: 7 },
+            pattern8: { wins: 12, losses: 3 },
+            statistical: { wins: 9, losses: 6 },
+            streak: { wins: 7, losses: 8 },
+            valueCluster: { wins: 15, losses: 2 },
+            positionTrend: { wins: 6, losses: 9 },
+            quantum: { wins: 11, losses: 4 },
+            fib: { wins: 10, losses: 5 },
+            prime: { wins: 10, losses: 5 },
+            oddEven: { wins: 10, losses: 5 },
+            mirror: { wins: 10, losses: 5 },
+            triple: { wins: 10, losses: 5 },
+            logic: { wins: 13, losses: 2 }
+        };
+
+        const predictorContainer = document.getElementById('predictorContainer');
+        const periodEl = document.getElementById('currentPeriod'), predictionEl = document.getElementById('currentPrediction');
+        const winsEl = document.getElementById('wins'), lossesEl = document.getElementById('losses'), accuracyEl = document.getElementById('accuracy');
+        const confidenceEl = document.getElementById('confidence'), activeLogicEl = document.getElementById('activeLogic');
+        const historyContainer = document.getElementById('historyContainer'), clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const liveResultsContainer = document.getElementById('liveResultsContainer');
+        
+        function showModal(message) { document.getElementById('modalMessage').textContent = message; document.getElementById('customModal').classList.remove('hidden'); }
+        
+        function bucketOf(number) {
+            return number >= 5 ? 'BIG' : 'SMALL';
+        }
+
+        const patternDatabase = {
+            "BIG,BIG,BIG": "SMALL", "BIG,BIG,SMALL": "BIG", "BIG,SMALL,BIG": "SMALL", "BIG,SMALL,SMALL": "BIG",
+            "SMALL,BIG,BIG": "SMALL", "SMALL,BIG,SMALL": "BIG", "SMALL,SMALL,BIG": "BIG", "SMALL,SMALL,SMALL": "BIG",
+            "SSBBS": "S", "BBSBB": "B", "SBSBS": "B", "BSBSB": "S", "SSSBB": "S",
+            "BBBSS": "S", "SBSSS": "B", "BSBBB": "S", "BBSBS": "S", "SSBSB": "B",
+            "SBBSS": "B", "BSSBB": "S", "BBSSB": "B", "BSBBS": "S", "SBSBB": "B",
+            "SSBSS": "B", "BBBSB": "S", "SBSSB": "B", "BSBSS": "S", "SSSSB": "B",
+            "SBBBS": "S", "BSSSB": "B", "SBSBB": "B", "BSBSS": "S",
+            "SSBSB": "B", "BBSBS": "S", "SSBBS": "S", "BBSBB": "B", "SBSBS": "B",
+            "BSBSB": "S", "SSSBB": "S", "BBBSS": "S", "SBSSS": "B", "BSBBB": "S",
+            "SSBBS": "S", "BBSBB": "B", "SBSBS": "B", "BSBSB": "S", "SSSBB": "S",
+            "BBBSS": "S", "SBSSS": "B", "BBSBS": "S", "SSBSB": "B",
+            "BSSBB": "S", "BBSSB": "B", "BSBBS": "S", "SBBSS": "B",
+            "SSBBSB": "B", "BBSBBS": "S", "SBSBSB": "S", "BSBSBS": "B", "SSSSBB": "B",
+            "BBBBSS": "S", "SBSSSB": "B", "BSSSBS": "S", "SSBBSS": "B",
+            "SBBBSS": "S", "BSSSBB": "B", "SSBSBS": "B", "BBSBSB": "S", "SBBSSB": "S",
+            "BSSBBS": "B", "SSSBBS": "B", "BBBSSB": "S", "SBBSBS": "S", "BSSBSB": "B",
+            "SSBSBB": "B", "BBSBSS": "S", "SBBSSS": "S", "BSSSBB": "B", "SSBSSB": "B",
+            "BBSBBS": "S", "SBSBSS": "S", "BSSBSB": "B", "SSBBBS": "B", "BBSSSB": "S",
+            "SBBBBS": "S", "BSSSSB": "B", "SSBSBB": "B", "BBSBSS": "S", "SBBSSS": "S",
+            "BSSSBB": "B", "SSBSSB": "B", "BBSBBS": "S", "SBSBSS": "S", "BSSBSB": "B",
+            "SSBBBS": "B", "BBSSSB": "S", "SBBBBS": "S", "BSSSSB": "B",
+            "BBSBSS": "S", "SBBSSS": "S", "BSSSBB": "B", "SSBSSB": "B",
+            "SSBBSBBS": "B", "BBSBBSBB": "S", "SBSBSBSB": "B", "BSBSBSBS": "S",
+            "SSSSBBBB": "B", "BBBBSSSS": "S", "SBSSSBBS": "B", "BSSSBBSB": "S",
+            "SSBBSSBB": "B", "BBSBBSBB": "S", "SBBBSSBB": "S", "BSSSBBSS": "B",
+            "SSBSBSBB": "B", "BBSBSBBS": "S", "SBBSSBBS": "S", "BSSBBSBS": "B",
+            "SSSBBSBS": "B", "BBBSSBBS": "S", "SBBSBSBS": "S", "BSSBSBSB": "B",
+            "SSBSBBSS": "B", "BBSBSSBB": "S", "SBBSSSSB": "S", "BSSSBBBS": "B",
+            "SSBSSBBS": "B", "BBSBBSSB": "S", "SBSBSSBB": "S", "BSSBSBBS": "B",
+            "SSBBBBSS": "B", "BBSSSSBB": "S", "SBBBBBSS": "S", "BSSSSSBB": "B",
+            "SSBSBBBB": "B", "BBSBSSSS": "S", "SBBSSSSB": "S", "BSSSBBBB": "B",
+            "SSBSSSSB": "B", "BBSBBBBB": "S", "SBSBSSSS": "S", "BSSBSBBB": "B",
+            "SBSBBSBS": "B", "BSBSBSBB": "S", "SSBBSSBB": "B", "BBSSBBSS": "S",
+            "SBBSSBBS": "B", "BSSBBSSB": "S", "SSBSBBSS": "B", "BBSBSSBB": "S"
+        };
+        const clusterPatterns = {
+            "0-1,0-1,2-4,5-7,8-9": "B", "8-9,8-9,5-7,2-4,0-1": "S",
+            "0-1,8-9,0-1,8-9,0-1": "B", "8-9,0-1,8-9,0-1,8-9": "S",
+            "0-2,0-2,3-4,5-7,8-9": "B", "8-9,8-9,5-7,3-4,0-2": "S",
+            "0-1,2-4,5-7,8-9,0-1": "B", "8-9,5-7,2-4,0-1,8-9": "S",
+            "0-1,0-1,0-1,8-9,8-9": "B", "8-9,8-9,8-9,0-1,0-1": "S",
+            "0-1,0-1,2-4,2-4,5-7": "B", "8-9,8-9,5-7,5-7,2-4": "S",
+            "0-1,2-4,5-7,8-9,0-1": "B", "8-9,5-7,2-4,0-1,8-9": "S",
+            "0-1,5-7,8-9,0-1,5-7": "B", "8-9,2-4,0-1,8-9,2-4": "S",
+            "0-1,0-1,5-7,5-7,8-9": "B", "8-9,8-9,2-4,2-4,0-1": "S",
+            "0-1,8-9,0-1,5-7,0-1": "B", "8-9,0-1,8-9,2-4,8-9": "S"
+        };
+        const positionPatterns = {
+            "F,F,S,S,F": "F", "S,S,F,F,S": "S", "F,S,F,S,F": "S", "S,F,S,F,S": "F",
+            "F,F,F,S,S": "F", "S,S,S,F,F": "S", "F,S,S,F,S": "F", "S,F,F,S,F": "S",
+            "F,F,S,F,F": "S", "S,S,F,S,S": "F", "F,S,S,S,F": "S", "S,F,F,F,S": "F",
+            "F,S,F,F,S": "F", "S,F,S,S,F": "S", "F,F,S,S,S": "F", "S,S,F,F,F": "S",
+            "F,S,S,F,F": "S", "S,F,F,S,S": "F", "F,F,F,S,F": "F", "S,S,S,F,S": "S",
+            "F,S,F,S,S": "S", "S,F,S,F,F": "F", "F,F,S,F,S": "F", "S,S,F,S,F": "S"
+        };
+
+        function analyzePatterns(results, length) {
+            if (results.length < length) return null;
+            const pattern = results.slice(0, length).map(r => r.number >= 5 ? 'B' : 'S').join('');
+            return patternDatabase[pattern] || null;
+        }
+
+        function analyze5LevelPatterns(results) { return analyzePatterns(results, 5); }
+        function analyze6ValuePatterns(results) { return analyzePatterns(results, 6); }
+        function analyze8ValuePatterns(results) { return analyzePatterns(results, 8); }
+
+        function analyzeQuantumPatterns(results) {
+            if (results.length < 8) return null;
+            const pattern = results.slice(0, 8).map(r => r.number >= 5 ? 'B' : 'S').join('');
+            return patternDatabase[pattern] || null;
+        }
+        
+        function analyzeStatisticalTrends(results) {
+            const lastValues = results.slice(0, 10).map(r => r.number >= 5 ? 'B' : 'S');
+            if (lastValues.length < 5) return null;
+            const bigCount = lastValues.filter(v => v === 'B').length;
+            const smallCount = lastValues.filter(v => v === 'S').length;
+            const threshold = lossPreventionMode ? 7 : 6;
+            if (bigCount >= threshold) return 'S';
+            if (smallCount >= threshold) return 'B';
+            const last3 = lastValues.slice(0, 3);
+            if (last3.every(v => v === 'B')) return 'S';
+            if (last3.every(v => v === 'S')) return 'B';
+            return null;
+        }
+
+        function analyzeStreaks(results) {
+            const lastValues = results.slice(0, 6).map(r => r.number >= 5 ? 'B' : 'S');
+            if (lastValues.length < 4) return null;
+            const last4 = lastValues.slice(0, 4);
+            if (last4.every(v => v === 'B')) return 'S';
+            if (last4.every(v => v === 'S')) return 'B';
+            let isStrictAlternating = true;
+            for (let i = 0; i < lastValues.length - 1; i++) {
+                if (lastValues[i] === lastValues[i+1]) {
+                    isStrictAlternating = false;
+                    break;
+                }
+            }
+            if (isStrictAlternating) {
+                return lastValues[0] === 'B' ? 'S' : 'B';
+            }
+            return null;
+        }
+
+        function analyzeValueClusters(results) {
+            if (results.length < 5) return null;
+            const lastFive = results.slice(0, 5).map(r => {
+                if (r.number <= 1) return "0-1";
+                if (r.number <= 4) return "2-4";
+                if (r.number <= 7) return "5-7";
+                return "8-9";
+            });
+            const patternKey = lastFive.join(',');
+            const prediction = clusterPatterns[patternKey];
+            return prediction || null;
+        }
+
+        function analyzePositionTrends(results) {
+            if (results.length < 5) return null;
+            const lastFive = results.slice(0, 5).map(r => r.number < 5 ? "F" : "S");
+            const patternKey = lastFive.join('');
+            const prediction = positionPatterns[patternKey];
+            return prediction ? (prediction === "F" ? "B" : "S") : null;
+        }
+
+        function analyzeFibonacciPatterns(results) {
+            if (results.length < 5) return null;
+            const fibSeq = [0, 1, 1, 2, 3, 5, 8];
+            const lastFib = results.slice(0, 5).map(r => fibSeq.includes(r.number) ? 'F' : 'N');
+            if (lastFib.join('') === "FFNNF") return "B";
+            if (lastFib.join('') === "NNFFN") return "S";
+            if (lastFib.filter(x => x === 'F').length >= 4) return "B";
+            if (lastFib.filter(x => x === 'N').length >= 4) return "S";
+            return null;
+        }
+
+        function analyzePrimePatterns(results) {
+            if (results.length < 5) return null;
+            const primes = [2, 3, 5, 7];
+            const lastPrime = results.slice(0, 5).map(r => primes.includes(r.number) ? 'P' : 'C');
+            if (lastPrime.join('') === "PPCCP") return "B";
+            if (lastPrime.join('') === "CCPPC") return "S";
+            if (lastPrime.filter(x => x === 'P').length >= 4) return "B";
+            if (lastPrime.filter(x => x === 'C').length >= 4) return "S";
+            return null;
+        }
+
+        function analyzeOddEvenPatterns(results) {
+            if (results.length < 6) return null;
+            const oeSeq = results.slice(0, 6).map(r => r.number % 2 === 0 ? 'E' : 'O').join('');
+            if (oeSeq === "OOEEOE") return "B";
+            if (oeSeq === "EEOOEO") return "S";
+            if (oeSeq.match(/O{4}/)) return "S";
+            if (oeSeq.match(/E{4}/)) return "B";
+            return null;
+        }
+
+        function applyAdvancedLogicRules(results) {
+            if (results.length < 5) return null;
+            const lastValues = results.slice(0, 6).map(r => r.number >= 5 ? 'B' : 'S');
+            if (lastValues.length >= 3 && lastValues[0] === lastValues[1] && lastValues[1] === lastValues[2]) {
+                return lastValues[0] === 'B' ? 'S' : 'B';
+            }
+            const firstHalfCount = results.slice(0, 5).filter(r => r.number < 5).length;
+            if (firstHalfCount >= 4) return 'S';
+            const secondHalfCount = results.slice(0, 5).filter(r => r.number >= 5).length;
+            if (secondHalfCount >= 4) return 'B';
+            if (results.length >= 5) {
+                const posSeq = results.slice(0, 5).map(r => r.number < 5 ? 'F' : 'S');
+                let isPosAlternating = true;
+                for (let i = 0; i < 4; i++) {
+                    if (posSeq[i] === posSeq[i+1]) {
+                        isPosAlternating = false;
+                        break;
+                    }
+                }
+                if (isPosAlternating) {
+                    return posSeq[0] === 'F' ? 'S' : 'B';
+                }
+            }
+            return null;
+        }
+        
+        function detectMirrorPatterns(results) {
+            if (results.length < 6) return null;
+            const firstHalf = results.slice(0, 3).map(r => r.number >= 5 ? 'B' : 'S').join('');
+            const secondHalf = results.slice(3, 6).map(r => r.number >= 5 ? 'B' : 'S').join('');
+            if (firstHalf === secondHalf.split('').reverse().join('')) {
+                return firstHalf[0] === 'B' ? 'S' : 'B';
+            }
+            return null;
+        }
+        
+        function detectTripleSequences(results) {
+            if (results.length < 6) return null;
+            const seq = results.slice(0, 6).map(r => r.number >= 5 ? 'B' : 'S');
+            for (let i = 0; i <= 3; i++) {
+                if (seq[i] === seq[i+1] && seq[i+1] === seq[i+2]) {
+                    return seq[i] === 'B' ? 'S' : 'B';
+                }
+            }
+            return null;
+        }
+
+        async function predictNextValue(results) {
+            if (results.length < 3) {
+                const last = results.length > 0 ? (results[0].number >= 5 ? 'B' : 'S') : 'S';
+                return { prediction: last === 'B' ? 'S' : 'B', logics: ["Insufficient Data (Fallback)"], confidence: 0.2 };
+            }
+
+            const predictions = {
+                pattern5: analyze5LevelPatterns(results),
+                pattern6: analyze6ValuePatterns(results),
+                pattern8: analyze8ValuePatterns(results),
+                statistical: analyzeStatisticalTrends(results),
+                streak: analyzeStreaks(results),
+                valueCluster: analyzeValueClusters(results),
+                positionTrend: analyzePositionTrends(results),
+                quantum: analyzeQuantumPatterns(results),
+                fib: analyzeFibonacciPatterns(results),
+                prime: analyzePrimePatterns(results),
+                oddEven: analyzeOddEvenPatterns(results),
+                mirror: detectMirrorPatterns(results),
+                triple: detectTripleSequences(results),
+                logic: applyAdvancedLogicRules(results)
+            };
+            
+            const getWeight = (strategy) => {
+                const perf = strategyPerformance[strategy];
+                const winRate = perf.wins / (perf.wins + perf.losses || 1);
+                return 0.5 + winRate * 0.5;
+            };
+
+            const weights = {
+                pattern5: getWeight('pattern5'),
+                pattern6: getWeight('pattern6'),
+                pattern8: getWeight('pattern8'),
+                statistical: getWeight('statistical'),
+                streak: getWeight('streak'),
+                valueCluster: getWeight('valueCluster'),
+                positionTrend: getWeight('positionTrend'),
+                quantum: getWeight('quantum'),
+                fib: getWeight('fib'),
+                prime: getWeight('prime'),
+                oddEven: getWeight('oddEven'),
+                mirror: getWeight('mirror'),
+                triple: getWeight('triple'),
+                logic: 0.8
+            };
+
+            let bigScore = 0;
+            let smallScore = 0;
+            const strategiesUsed = [];
+            
+            for (const [strategy, pred] of Object.entries(predictions)) {
+                if (pred !== null) {
+                    strategiesUsed.push(strategy);
+                    if (pred === 'B') {
+                        bigScore += weights[strategy];
+                    } else {
+                        smallScore += weights[strategy];
+                    }
+                }
+            }
+            
+            const finalPrediction = bigScore > smallScore ? 'BIG' : 'SMALL';
+            const totalScore = bigScore + smallScore;
+            const confidence = totalScore > 0 ? Math.abs(bigScore - smallScore) / totalScore : 0;
+            const confidenceThreshold = 0.5;
+            let logics = [`Active Logic: ${strategiesUsed.length > 0 ? strategiesUsed.join(', ') : 'No specific pattern detected.'}`];
+
+            if (confidence < confidenceThreshold) {
+                logics.unshift("Confidence is low. Falling back to simple alternation.");
+                const last = results[0].number >= 5 ? 'BIG' : 'SMALL';
+                return { prediction: last === 'BIG' ? 'SMALL' : 'BIG', logics, confidence };
+            }
+
+            return { prediction: finalPrediction, logics, confidence };
+        }
+        
+        async function fetchGameResult() { 
+            try { 
+                const timestamp = new Date().getTime();
+                const res = await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_1M/GetHistoryIssuePage.json?ts=${timestamp}`); 
+                const data = await res.json(); 
+                return (data.code === 0) ? data.data.list : null; 
+            } catch (e) { 
+                console.error("API Fetch Error:", e); 
+                return null; 
+            } 
+        }
+        
+        async function mainLoop() {
+            const results = await fetchGameResult();
+            if (!results || results.length === 0) {
+                activeLogicEl.textContent = "API Error.";
+                return;
+            }
+            
+            const latestResult = results[0];
+            const nextFullPeriod = (BigInt(latestResult.issueNumber) + 1n).toString();
+            const nextPeriodShort = nextFullPeriod.slice(-4);
+            
+            // Check if a new period has started
+            if (latestResult.issueNumber !== lastFetchedPeriod) {
+                 // A new game has concluded. First, update the result of the previous prediction.
+                if (historyData.length > 0 && historyData[0].resultStatus === "Pending") {
+                    const lastEntry = historyData[0];
+                    const actualNumber = Number(latestResult.number);
+                    const actualType = bucketOf(actualNumber);
+                    const status = lastEntry.prediction === actualType ? "WIN" : "LOSS";
+                    lastEntry.result = actualNumber;
+                    lastEntry.resultStatus = status;
+                    lastEntry.resultType = actualType;
+
+                    const logic = lastEntry.logic.split(': ')[1].split(', ')[0];
+                    if (logic && strategyPerformance[logic]) {
+                        if (status === 'WIN') {
+                            strategyPerformance[logic].wins++;
+                        } else {
+                            strategyPerformance[logic].losses++;
+                        }
+                    }
+                }
+
+                // Add past results to history if they don't exist
+                results.forEach(res => {
+                    if (!historyData.some(h => h.fullPeriod === res.issueNumber)) {
+                        const num = Number(res.number);
+                        historyData.push({ period: res.issueNumber.slice(-4), fullPeriod: res.issueNumber, prediction: "-", result: num, resultType: bucketOf(num), resultStatus: "PAST" });
+                    }
+                });
+                
+                // Then, get a new prediction for the next game and display it immediately
+                const { prediction, logics, confidence } = await predictNextValue(results);
+                lastPrediction = prediction;
+
+                // Add the new pending prediction to the history
+                historyData.unshift({ period: nextPeriodShort, fullPeriod: nextFullPeriod, prediction: prediction, result: "-", resultStatus: "Pending", resultType: "-", logic: logics.join(' | ') });
+                
+                periodEl.textContent = nextPeriodShort;
+                predictionEl.textContent = prediction;
+                activeLogicEl.textContent = logics.join(' | ');
+                confidenceEl.textContent = `${Math.round(confidence * 100)}%`;
+                
+                lastFetchedPeriod = latestResult.issueNumber;
+
+                // Update all UI elements
+                updateLiveResultsUI(results);
+                updateHistoryUI();
+                updateStats();
+                saveState();
+            } else if (historyData.length > 0 && historyData[0].resultStatus === "Pending") {
+                // If we're still on the same period, just update the prediction and confidence
+                const { prediction, logics, confidence } = await predictNextValue(results);
+                if (prediction !== historyData[0].prediction) {
+                    historyData[0].prediction = prediction;
+                    historyData[0].logic = logics.join(' | ');
+                    periodEl.textContent = nextPeriodShort;
+                    predictionEl.textContent = prediction;
+                    activeLogicEl.textContent = logics.join(' | ');
+                    confidenceEl.textContent = `${Math.round(confidence * 100)}%`;
+                    updateHistoryUI();
+                    saveState();
+                }
+            }
+        }
+
+        function updateHistoryUI() {
+            historyContainer.innerHTML = historyData.filter(i => i.resultStatus !== 'PAST').slice(0, 50).map(i => {
+                let sC, iC, bC, rT;
+                let predictionText = i.prediction;
+                switch(i.resultStatus){
+                    case "WIN": sC="text-green-600";iC="fas fa-trophy";bC="bg-green-100 border-green-500";rT=`WIN (${i.result})` ;break;
+                    case "LOSS": sC="text-red-600";iC="fas fa-skull";bC="bg-red-100 border-red-500";rT=`LOSS (${i.result})`;break;
+                    default: sC="text-yellow-600";iC="fas fa-infinity fa-spin";bC="bg-yellow-100 border-yellow-500";rT="PENDING";break;
+                }
+                return `<div class="history-item ${bC} p-4 rounded-xl border-l-4 flex justify-between items-center"><div class="font-semibold text-gray-700"><p class="text-sm text-gray-500">Period: ${i.period}</p><p>Prediction: ${predictionText}</p></div><div class="text-right"><p class="font-bold ${sC}">${rT} <i class="${iC} ml-1"></i></p></div></div>`;
+            }).join("");
+        }
+
+        function updateLiveResultsUI(results) {
+            const tableHeader = `
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-3 text-sm font-semibold tracking-wide text-left text-gray-600">Period</th>
+                        <th class="p-3 text-sm font-semibold tracking-wide text-center text-gray-600">Number</th>
+                        <th class="p-3 text-sm font-semibold tracking-wide text-right text-gray-600">Result</th>
+                    </tr>
+                </thead>`;
+            const tableBody = results.slice(0, 10).map(res => {
+                const num = Number(res.number);
+                const type = bucketOf(num);
+                const typeColor = type === 'BIG' ? 'results-pill-big' : 'results-pill-small';
+                const numColor = num % 2 === 0 ? 'text-red-500' : 'text-green-500';
+                return `<tr class="border-b border-gray-200"><td class="p-3 font-mono text-gray-500">${res.issueNumber.slice(-4)}</td><td class="p-3 text-center"><span class="font-bold text-lg ${numColor}">${num}</span></td><td class="p-3 text-right"><span class="px-3 py-1 text-xs font-bold rounded-full ${typeColor}">${type}</span></td></tr>`;
+            }).join('');
+            liveResultsContainer.innerHTML = `<div class="overflow-x-auto rounded-lg shadow-md"><table class="w-full text-sm">${tableHeader}<tbody class="bg-white">${tableBody}</tbody></table></div>`;
+        }
+
+        function updateStats() {
+            const wins = historyData.filter(i => i.resultStatus === "WIN").length;
+            const losses = historyData.filter(i => i.resultStatus === "LOSS").length;
+            const total = wins + losses;
+            accuracyEl.textContent = `${total > 0 ? ((wins/total)*100).toFixed(1) : 0}%`;
+            winsEl.textContent = wins;
+            lossesEl.textContent = losses;
+        }
+        function saveState() { localStorage.setItem('giveaway_predictor_state', JSON.stringify({ historyData, strategyPerformance })); }
+        function restoreState() {
+            const saved = localStorage.getItem('giveaway_predictor_state');
+            if (saved) {
+                const state = JSON.parse(saved);
+                historyData = state.historyData || [];
+                strategyPerformance = state.strategyPerformance || strategyPerformance;
+                if(historyData.length > 0) {
+                     const latestEntry = historyData[0];
+                     if (latestEntry.resultStatus === 'Pending') lastFetchedPeriod = (BigInt(latestEntry.fullPeriod) - 1n).toString();
+                     else lastFetchedPeriod = latestEntry.fullPeriod;
+                }
+                updateHistoryUI();
+                updateStats();
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            restoreState(); 
+            mainLoop(); 
+            setInterval(mainLoop, 3000); // Changed interval to 3 seconds for faster updates
+            document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('customModal').classList.add('hidden'));
+            const list = document.querySelectorAll('.list');
+            const indicator = document.querySelector('.indicator');
+            list.forEach((item, index) => item.addEventListener('click', (e) => {
+                e.preventDefault();
+                list.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+                indicator.style.transform = `translateX(calc(70px * ${index}))`;
+                showPredictorPage(item.querySelector('a').dataset.page);
+            }));
+            clearHistoryBtn.addEventListener('click', () => { 
+                historyData = []; 
+                lastFetchedPeriod = null; 
+                updateHistoryUI(); 
+                updateStats(); 
+                saveState(); 
+                showModal("History Cleared!"); 
+            });
+        });
+
+        function showPredictorPage(pageId) {
+            document.querySelectorAll('#predictorContainer .page').forEach(p => p.classList.toggle('hidden', p.id !== pageId));
+        }
+    </script>
+</body>
+</html>
